@@ -4,7 +4,7 @@
 Supabase(Postgres·Auth·Realtime), Tailwind v4, TanStack Query, Zustand, motion/react.
 
 멤버가 주일마다 자기 포지션에 "설 수 있음"을 토글로 표시하고, 누가 어느 자리에 서는지 함께
-봅니다. **앱이 하는 일은 이거 하나입니다.** 소모임·행사·비용 청구·회계·갤러리는 폐기됐거나
+봅니다. **앱의 중심은 이거 하나입니다.** 보조로 **회고 탭**(지난 콘티의 곡 랭킹·날짜별 플레이리스트, 앱 안 유튜브 재생)이 있습니다 — 읽기 전용입니다. 소모임·행사·비용 청구·회계·갤러리는 폐기됐거나
 관리자 iOS 앱으로 넘어갔습니다 — 옛 커밋이나 문서에서 보더라도 지금은 없는 기능입니다.
 
 ## ⚠ 이 DB 는 우리 것만이 아닙니다
@@ -19,7 +19,7 @@ Supabase(Postgres·Auth·Realtime), Tailwind v4, TanStack Query, Zustand, motion
 
 | 테이블 | 주인 |
 | --- | --- |
-| `user_profiles` · `public_profiles` · `worship_schedules` · `worship_availability` | **이 웹앱** |
+| `user_profiles` · `public_profiles` · `worship_schedules` · `worship_availability` · `worship_contis` · `worship_conti_songs` | **이 웹앱** |
 | `admins` · `profiles` · `bills` · `finance_*` · `device_tokens` | **NanuriAdmin** — 건드리지 말 것 |
 | `auth.users` · `public.handle_new_user()` | **공유** — 고칠 땐 양쪽 다 확인 |
 
@@ -46,7 +46,7 @@ Supabase(Postgres·Auth·Realtime), Tailwind v4, TanStack Query, Zustand, motion
 알약 예외"라는 근거 없는 규칙을 만들어 뒀고, design.md(칩·배지·아바타만 `rounded-full`)가
 맞았습니다. 코드와 문서가 어긋나면 대개 코드가 틀린 쪽입니다.
 
-하단 탭바는 **떠 있는 글래스 캡슐**입니다(홈·프로필 둘). 상단 바는 없습니다 — 안전영역
+하단 탭바는 **떠 있는 글래스 캡슐**입니다(홈·회고·프로필 셋). 상단 바는 없습니다 — 안전영역
 상단은 `Layout` 의 `main` 이 떠안습니다. 화면 하단에 캡슐이 떠서 콘텐츠
 위에 겹치므로, 새 화면을 그릴 땐 `PAGE_BOTTOM_PAD`로 하단을 비우세요.
 
@@ -96,9 +96,10 @@ set -a; . ./.env.local; set +a; npx supabase db push --dry-run
 둘(`events_v2` · `gatherings_v2`) 있습니다. 둘 다 적용됐으니 정상이면 목록에 안 뜹니다 —
 **뜬다면 데이터가 날아간다는 신호입니다.**
 
-지금은 미적용 마이그레이션이 **둘** 있는 게 정상입니다 — `20260828000000_restore_worship_schema.sql`
-(스키마 복구)과 `20260828010000_avatar_storage_policy.sql`(아바타 Storage 정책). 순서대로
-적용해야 합니다. 그 외가 뜨면 멈추고 확인하세요.
+미적용 마이그레이션은 **셋**일 수 있습니다 — `20260828000000_restore_worship_schema.sql`
+(스키마 복구), `20260828010000_avatar_storage_policy.sql`(아바타 Storage 정책),
+`20261211000000_worship_contis.sql`(회고 탭의 곡 기록 + 시드). 이 순서로 적용합니다.
+이미 적용된 게 있으면 목록에서 빠집니다. 그 외가 뜨면 멈추고 확인하세요.
 
 ## 코드 규칙
 

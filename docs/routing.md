@@ -22,8 +22,9 @@
 | --- | --- | --- | --- |
 | `/` | `LoginPage` | 없음 | 구글 OAuth 버튼 하나 |
 | `/worship` | `WorshipSchedulePage` | `memberOnly` | 찬양팀 시트. **로그인 착지점**이자 탭바의 "홈" |
+| `/recap` | `RecapPage` | `memberOnly` | 회고 — 곡 랭킹 · 콘티별 플레이리스트 · 앱 안 재생 |
 | `/profile` | `ProfilePage` | `memberOnly` | 프로필 — 포지션 확인·로그아웃 |
-| `/member/setup` | `MemberProfileSetupPage` | `memberOnly` + `setupPage` | 프로필 편집 |
+| `/member/setup` | `MemberProfileSetupPage` | `memberOnly` + `setupPage` | 첫 로그인이면 온보딩 4장(`OnboardingFlow`), 프로필이 채워졌으면 편집 폼. 마운트 때 한 번만 갈린다 |
 
 `setupPage` 플래그는 프로필 미완성 검사를 건너뛰기 위한 것입니다. 이게 없으면 설정 페이지 자신이 무한 리다이렉트에 빠집니다.
 
@@ -74,8 +75,8 @@ Supabase 익명 로그인을 쓰며 `user.is_anonymous`로 구분합니다. 게�
 
 ## 셸과 착지점
 
-`Layout`이 **떠 있는 글래스 캡슐** 탭바를 `TAB_BAR_ROUTES`(`/worship` · `/profile`)에서
-렌더합니다. 탭은 둘입니다: **홈 · 프로필**. 홈은 `/worship`(시트)입니다 — 경로 이름은 그대로
+`Layout`이 **떠 있는 글래스 캡슐** 탭바를 `TAB_BAR_ROUTES`(`/worship` · `/recap` · `/profile`)에서
+렌더합니다. 탭은 셋입니다: **홈 · 회고 · 프로필**. 홈은 `/worship`(시트)입니다 — 경로 이름은 그대로
 뒀습니다. 바꿔서 얻을 게 없고 옛 링크만 깨집니다.
 
 **상단 바는 없앴습니다.** 로고·알림·메뉴가 있었는데 알림과 메뉴는 도착지가 없는 자리만이었고,

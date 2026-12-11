@@ -1,9 +1,10 @@
 import { Outlet, useLocation } from "react-router-dom";
 import BottomNav from "./BottomNav";
+import PlayerHost from "./recap/PlayerHost";
 
-// 탭바를 띄우는 화면. 이 앱은 찬양팀 일정 조율 하나만 하므로 탭은 둘이다.
+// 탭바를 띄우는 화면. 탭은 홈·회고·프로필 셋이다.
 // 프로필 편집(/member/setup)은 BackButton 으로 돌아가는 하위 화면이라 탭바를 숨긴다.
-const TAB_BAR_ROUTES = ["/worship", "/profile"];
+const TAB_BAR_ROUTES = ["/worship", "/recap", "/profile"];
 
 /** 앱 셸: 앱 프레임(max-w-md) + 스크롤 영역. 배경은 전역(index.css).
  *
@@ -26,6 +27,9 @@ export default function Layout() {
       >
         <Outlet />
       </main>
+
+      {/* 재생은 탭을 옮겨도 이어져야 하므로 라우트 밖(셸)에 둔다. 미니 플레이어는 캡슐 바로 위. */}
+      {showTabBar && <PlayerHost barBottom="calc(5.25rem + env(safe-area-inset-bottom))" />}
 
       {showTabBar && (
         <div

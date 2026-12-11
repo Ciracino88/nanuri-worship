@@ -11,13 +11,14 @@ import { supabase } from "../lib/supabase";
 import { useAuthStore } from "../store/authStore";
 import { uploadAvatar } from "../lib/uploadAvatar";
 import { POSITIONS } from "../constants/worship";
+import OnboardingFlow from "./onboarding/OnboardingFlow";
 
 interface FormValues {
   name: string;
   phone: string;
 }
 
-export default function MemberProfileSetupPage() {
+function ProfileEditForm() {
   const navigate = useNavigate();
   const { user, userProfile, fetchUserProfile } = useAuthStore();
   const { register, handleSubmit, formState: { errors } } = useForm<FormValues>({
@@ -167,4 +168,16 @@ export default function MemberProfileSetupPage() {
       </form>
     </div>
   );
+}
+
+/** `/member/setup` 의 두 얼굴. 이름·포지션이 비었으면 첫 로그인 온보딩, 채워졌으면 프로필 편집.
+ *
+ *  갈림은 **처음 마운트될 때 한 번만** 정한다. 온보딩 마지막에 프로필을 저장하면 그 순간
+ *  "채워진 사람"이 되는데, 매 렌더 다시 판정하면 완료 화면 도중에 편집 폼으로 바뀐다. */
+export default function MemberProfileSetupPage() {
+  const [isOnboarding] = useState(() => {
+    const p = useAuthStore.getState().userProfile;
+    return !p?.name || (p.position?.length ?? 0) === 0;
+  });
+  return isOnboarding ? <OnboardingFlow /> : <ProfileEditForm />;
 }

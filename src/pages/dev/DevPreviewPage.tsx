@@ -5,9 +5,12 @@ import BottomNav from "../../components/BottomNav";
 import LoginPage from "../auth/LoginPage";
 import WorshipSchedulePage from "../worship/WorshipSchedulePage";
 import ProfilePage from "../ProfilePage";
+import RecapPage from "../recap/RecapPage";
+import PlayerHost from "../../components/recap/PlayerHost";
 import MemberProfileSetupPage from "../MemberProfileSetupPage";
 import { ConfirmHost } from "../../components/ConfirmDialog";
 import { useAuthStore } from "../../store/authStore";
+import type { Conti } from "../../types/conti";
 import type { WorshipData } from "../../hooks/useWorshipSchedule";
 
 // 개발 전용 미리보기. 앱 라우터 바깥에서 마운트된다(main.tsx) — 그래야 여기서
@@ -112,6 +115,17 @@ const MOCK_WORSHIP: WorshipData = {
   ],
 };
 
+const MOCK_CONTIS: Conti[] = [
+  ["2026-12-13", "형섭", [["나를 세상의 빛으로", "제이어스"], ["어둔 날 다 지나고", "위러브"], ["그가 오신 이유", "마커스"]]],
+  ["2026-12-06", "김예찬", [["이곳에서", "마커스"], ["주께 가까이", "어노인팅"], ["그 사랑", "마커스"], ["모든 상황 속에서", "어노인팅"]]],
+  ["2026-11-29", "형섭", [["이곳에서", "마커스"], ["주께 가까이", "어노인팅"], ["가장 높은 곳에서", "제이어스"]]],
+].map(([date, leader, songs], ci) => ({
+  id: `c${ci}`, date: date as string, leader_name: leader as string, topic: null,
+  songs: (songs as string[][]).map(([title, artist], i) => ({
+    id: `c${ci}s${i}`, position: i + 1, title, artist, song_key: null, youtube_url: "https://youtu.be/sIw4crTCkfc",
+  })),
+}));
+
 // ── 껍데기 ──────────────────────────────────────────────
 /** 실제 셸(Layout)의 스크롤 구조를 흉내 낸다 — 바깥 h-dvh overflow-hidden +
  *  안쪽 flex-1 overflow-y-auto. 그래야 sticky 가 실제 앱과 똑같이 붙는다.
@@ -124,7 +138,7 @@ function Phone({ children }: { children: React.ReactNode }) {
   );
 }
 
-const NAV_ROUTES = ["/worship", "/profile"];
+const NAV_ROUTES = ["/worship", "/recap", "/profile"];
 
 function NavPreview() {
   return (
@@ -185,6 +199,34 @@ const SCREENS: Record<string, () => React.ReactElement> = {
     return (
       <MemoryRouter initialEntries={["/profile"]}>
         <Phone><ProfilePage /></Phone>
+      </MemoryRouter>
+    );
+  },
+
+  // 회고 탭. 콘티 쿼리를 목 데이터로 심는다(네트워크 없이 랭킹·플레이리스트를 본다).
+  recap: () => {
+    asWorshipMember();
+    return (
+      <Seed entries={[[["contis"], MOCK_CONTIS]]}>
+        <MemoryRouter initialEntries={["/recap"]}>
+          <Phone><RecapPage /></Phone>
+          <PlayerHost barBottom="1rem" />
+        </MemoryRouter>
+      </Seed>
+    );
+  },
+
+  // 첫 로그인 온보딩. 이름·포지션이 비어 있는 상태로 띄운다.
+  onboarding: () => {
+    useAuthStore.setState({
+      user: { id: ME } as never,
+      userProfile: { id: ME, name: "", position: null, team: "나누리" } as never,
+      isAnonymous: false,
+      isLoading: false,
+    });
+    return (
+      <MemoryRouter initialEntries={["/member/setup"]}>
+        <Phone><MemberProfileSetupPage /></Phone>
       </MemoryRouter>
     );
   },

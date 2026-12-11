@@ -5,13 +5,14 @@ import MemberProfileSetupPage from "../pages/MemberProfileSetupPage";
 import ProtectedRoute from "../components/ProtectedRoute";
 import Layout from "../components/Layout";
 import ProfilePage from "../pages/ProfilePage";
+import RecapPage from "../pages/recap/RecapPage";
 import WorshipSchedulePage from "../pages/worship/WorshipSchedulePage";
 
 // 이 앱이 하는 일은 찬양팀 일정 조율 하나다. 화면 흐름도 한 줄이다.
 //
 //   비로그인            → "/"            구글 로그인 버튼 하나
 //   로그인 · 포지션 없음 → "/member/setup" 프로필 수정
-//   로그인 · 포지션 있음 → "/worship"      시트(홈)
+//   로그인 · 포지션 있음 → "/worship"      시트(홈). 탭: 홈 · "/recap" 회고 · "/profile"
 //
 // 갈림길은 ProtectedRoute 가 만든다. 옛 게이트("나누리 멤버" / "외부 사용자")는
 // 없앴다 — 외부 사용자 경로가 안내 토스트뿐이라 고를 것이 없는 선택지였다.
@@ -28,6 +29,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { path: "/worship", element: <WorshipSchedulePage /> },
+      { path: "/recap", element: <RecapPage /> },
       { path: "/profile", element: <ProfilePage /> },
     ],
   },

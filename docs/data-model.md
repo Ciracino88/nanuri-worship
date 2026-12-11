@@ -14,7 +14,7 @@ Supabase(Postgres) 스키마·RLS·Realtime 정리입니다. 프로젝트 ref �
 
 | 테이블 | 주인 |
 | --- | --- |
-| `user_profiles` · `public_profiles` · `worship_schedules` · `worship_availability` | **이 웹앱** |
+| `user_profiles` · `public_profiles` · `worship_schedules` · `worship_availability` · `worship_contis` · `worship_conti_songs` | **이 웹앱** |
 | `admins` · `profiles` · `bills` · `finance_*` · `device_tokens` | **NanuriAdmin** — 건드리지 말 것 |
 | `auth.users` · `public.handle_new_user()` | **공유** — 고칠 땐 양쪽 다 확인 |
 
@@ -87,6 +87,20 @@ select id, name, avatar_url, position, team from public.user_profiles
 [`useToggleAvailability`](../src/hooks/useToggleAvailability.ts)가 이 세 값으로 행을 집어
 `update` 하므로, 같은 조합이 둘이면 토글이 갈라집니다.
 
+### `worship_contis` · `worship_conti_songs` (회고 탭)
+
+[`20261211000000_worship_contis.sql`](../supabase/migrations/20261211000000_worship_contis.sql)이
+만들고 엑셀 "찬양팀 콘티 곡 목록"(35주·138곡)을 시드합니다. 읽기 전용입니다 — 멤버에게
+`select` 만 주고 쓰기 정책은 없습니다. 새 콘티는 지금은 대시보드에서 넣습니다(누가 올릴지 미정).
+
+| 테이블 | 컬럼 |
+| --- | --- |
+| `worship_contis` | `id` · `date`(unique, 주일) · `leader_name`(문자열, 계정 연결 없음) · `topic` |
+| `worship_conti_songs` | `id` · `conti_id`(cascade) · `position` · `title` · `artist` · `song_key` · `youtube_url` · `unique(conti_id, position)` |
+
+랭킹은 DB 가 아니라 클라이언트가 계산합니다([`lib/contiStats.ts`](../src/lib/contiStats.ts)) —
+**제목+아티스트로 묶습니다.** 엑셀 집계는 링크가 다르면 같은 곡을 갈라 셌습니다.
+
 ## RLS 정책
 
 모든 테이블에 RLS 가 켜져 있습니다.
@@ -96,6 +110,7 @@ select id, name, avatar_url, position, team from public.user_profiles
 | `user_profiles` | **본인 행만** | 본인 행만 insert/update |
 | `worship_schedules` | 멤버 | 멤버 insert. **수정·삭제 없음** |
 | `worship_availability` | 멤버 | 본인만 insert/delete, update 는 아래 참고 |
+| `worship_contis` · `worship_conti_songs` | 멤버 | **없음**(읽기 전용) |
 
 **"멤버"는 `to authenticated` 로 판별할 수 없습니다.** Supabase 익명 로그인도 `authenticated`
 롤을 받기 때문입니다. 대신 `user_profiles` 행의 존재로 판별합니다.

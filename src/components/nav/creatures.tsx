@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, type RefObject } from "react";
 import { MUTED } from "../../constants/theme";
 
-export type CreatureKind = "home" | "schedule" | "gallery" | "songs" | "profile" | "admin";
+export type CreatureKind = "home" | "schedule" | "gallery" | "songs" | "recap" | "profile" | "admin";
 
 // 비활성 탭의 몸통 색. 라벨과 같은 값이라 한 덩어리로 읽힌다.
 // 이전 값(#4a5568)은 흰 배경에서 활성 탭보다 무거워 보여 위계가 뒤집혔다.
@@ -147,6 +147,22 @@ function SongsCreature({ active, mousePos, blink, color }: CreatureProps) {
   );
 }
 
+// 회고: 되감기 시계 (시계 얼굴이 눈)
+function RecapCreature({ active, mousePos, blink, color }: CreatureProps) {
+  const ref = useRef<SVGSVGElement>(null);
+  const fill = active ? color : INACTIVE;
+  return (
+    <svg ref={ref} viewBox="0 0 40 40" width={SIZE} height={SIZE} fill="none">
+      <circle cx="20" cy="21" r="16" fill={fill} />
+      <path d="M20 2 L14 7 L20 12 Z" fill={fill} />
+      <circle cx="20" cy="21" r="11" fill={SOCKET} opacity="0.9" />
+      <Eye cx={16} cy={20} r={3.6} pupilR={1.9} mousePos={mousePos} svgRef={ref} blink={blink} color={color} />
+      <Eye cx={25} cy={20} r={3.6} pupilR={1.9} mousePos={mousePos} svgRef={ref} blink={blink} color={color} />
+      <path d="M16 27 Q20 30 24 27" stroke="white" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity="0.8" />
+    </svg>
+  );
+}
+
 // 내정보: 얼굴
 function ProfileCreature({ active, mousePos, blink, color }: CreatureProps) {
   const ref = useRef<SVGSVGElement>(null);
@@ -187,6 +203,7 @@ export function CreatureIcon({ kind, ...props }: { kind: CreatureKind } & Creatu
   if (kind === "schedule") return <ScheduleCreature {...props} />;
   if (kind === "gallery") return <GalleryCreature {...props} />;
   if (kind === "songs") return <SongsCreature {...props} />;
+  if (kind === "recap") return <RecapCreature {...props} />;
   if (kind === "admin") return <AdminCreature {...props} />;
   return <ProfileCreature {...props} />;
 }
